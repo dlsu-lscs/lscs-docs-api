@@ -1,6 +1,9 @@
 name: Probe CI copy
 
-on: push
+on:
+  pull_request:
+  push:
+    branches: [dev, staging, main, ci-probe]
 
 permissions:
   contents: read
