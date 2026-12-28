@@ -1,0 +1,1 @@
+ALTER TABLE "people" ADD COLUMN "head" boolean DEFAULT false NOT NULL;

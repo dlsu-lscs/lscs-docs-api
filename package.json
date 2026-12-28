@@ -1,0 +1,56 @@
+{
+  "name": "lscs-docs-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/server.ts",
+    "start": "node src/server.ts",
+    "db:up": "docker compose up -d --wait db",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env src/db/migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env src/db/seed.ts",
+    "dev:session": "node --env-file-if-exists=.env src/db/dev-session.ts",
+    "people": "node --env-file-if-exists=.env src/features/people/cli.ts",
+    "core:sync": "node --env-file-if-exists=.env src/integrations/core-cli.ts",
+    "content:check": "node src/features/content/check.ts",
+    "typecheck": "tsc -p .",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run content:check && npm test",
+    "projects:import": "node --env-file-if-exists=.env src/db/import-projects.ts",
+    "sample": "node --env-file-if-exists=.env src/db/sample-server.ts"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "^1.7.31",
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "github-slugger": "^2.0.0",
+    "minisearch": "^7.3.0",
+    "octokit": "^5.0.7",
+    "pg": "^8.23.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.0.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

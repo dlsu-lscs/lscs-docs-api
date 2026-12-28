@@ -1,0 +1,25 @@
+# Made-up projects for working on the site.
+projects:
+  - name: Sample Shop
+    status: Live
+    type: App
+    description: Sells made-up things
+    owner: Sample role
+    link: https://example.com
+    repos: [sample-shop-web, sample-shop-api]
+    notes: This one has every detail filled in.
+  - name: Sample Planner
+    status: Ongoing
+    type: App
+    description: Plans made-up events
+    privateRepos: [sample-planner]
+  - name: Sample Login
+    status: On hold
+    type: Service
+    description: Signs people in to the other made-up apps
+    repos: [sample-login]
+  - name: Sample Fair 2019
+    status: Archived
+    type: Event
+    description: A made-up event website
+    repos: [sample-fair]
