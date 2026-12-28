@@ -10,6 +10,7 @@ You need Node.js 26 and Docker.
 
 ```bash
 npm ci
+git config core.hooksPath .githooks   # quick checks before each commit
 cp .env.example .env     # then set BETTER_AUTH_SECRET to 32 random characters
 npm run db:up            # PostgreSQL on port 5435
 npm run db:migrate
