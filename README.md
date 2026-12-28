@@ -112,3 +112,7 @@ See [docs/deploy-dokploy.md](docs/deploy-dokploy.md). It covers this API, the we
 Google sign-in and the GitHub App have only been tested with made-up answers, because they need real keys. Try each one before relying on it.
 
 LSCS Core was tried on December 28, 2026 against its real code (the Rust version on `dev`), run locally with made-up officers. Not yet against a deployed Core.
+
+## License
+
+[Apache 2.0](LICENSE). The pages in `lscs-docs-content` are not covered: they stay private to LSCS.
