@@ -40,14 +40,14 @@ The rules are in `src/features/content/library.ts`, and `tests/` checks them.
 
 ## Members
 
-LSCS Core decides who gets in when `CORE_API_URL` is set: everyone with an LSCS Docs role there, and nobody else. The whole list is copied every hour. Core is also asked about one person at sign-in, and again on their next request once its answer is 5 minutes old, so a change in Core shows within minutes. If Core doesn't answer, the last answer is kept, and requests stop waiting on Core for a minute. People added by hand are never asked about. Set it up on Core's Connected tools page, with these rules for the Technology division:
+LSCS Core decides who gets in when `CORE_API_URL` is set: everyone with an LSCS Docs role there, and nobody else. Core is asked about each person when they sign in, and again on their next request once its answer is 5 minutes old, so a change in Core shows within minutes. Only people who use the site are stored, and anyone Core hasn't confirmed in 30 days is forgotten, with their sign-in. If Core doesn't answer, the last answer is kept, and requests stop waiting on Core for a minute. People added by hand are never asked about. Set it up on Core's Connected tools page, with these rules for the Technology division:
 
 | Role      | Rule                                       | Can                                                  |
 | --------- | ------------------------------------------ | ---------------------------------------------------- |
 | `admin`   | EVP, VP, and Deputy VP                     | Read and edit everything, including heads-only pages |
 | `officer` | AVP, Committee Trainee, and Junior Officer | Read everything except heads-only pages              |
 
-Any other LSCS Docs role also lets someone read. Regular members aren't officers, so give them `officer` one by one. If Core gives nobody a role, or nobody `admin`, nothing changes. If more than 20% would be removed at once, nothing changes until someone runs `npm run core:sync -- --confirm`.
+Any other LSCS Docs role also lets someone read. Regular members aren't officers, so give them `officer` one by one. `npm run core:sync` copies everyone with a role at once, which is optional. It changes nothing if Core gives nobody a role or nobody `admin`, or until `-- --confirm` is added if more than 20% would be removed at once.
 
 To add people by hand:
 

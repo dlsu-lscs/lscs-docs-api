@@ -6,9 +6,9 @@ import { connect } from './db/client.ts';
 import { createSource } from './features/content/sources.ts';
 import { createStore } from './features/content/store.ts';
 import { createCoreCheck } from './integrations/core-check.ts';
-import { syncCore } from './integrations/core.ts';
+import { forgetUnconfirmed } from './features/people/forget.ts';
 
-const HOUR = 3_600_000;
+const DAY = 86_400_000;
 const logError = (where: string, error: unknown) =>
   console.error(
     JSON.stringify({ level: 'error', where, error: error instanceof Error ? error.message : '' }),
@@ -41,15 +41,22 @@ const server = app.listen(config.PORT, (error) => {
   console.log(JSON.stringify({ level: 'info', message: 'API is running', port: config.PORT }));
 });
 
-let syncing: Promise<void> = Promise.resolve();
-const sync = () => {
-  // A database error's message can hold member data, so only our own messages are logged.
-  syncing = syncCore(db, config).catch((error: unknown) =>
-    logError('core sync', (error as { query?: unknown }).query ? undefined : error),
+// LSCS Core is asked about each person as they use the site, not for everyone at once. Once a
+// day, people it hasn't confirmed in a while are forgotten.
+let cleaning: Promise<void> = Promise.resolve();
+const cleanUp = () => {
+  cleaning = forgetUnconfirmed(db, new Date()).then(
+    (count) => {
+      if (count > 0)
+        console.log(JSON.stringify({ level: 'info', message: 'Forgot people', count }));
+    },
+    // A database error's message can hold member data, so only our own messages are logged.
+    (error: unknown) =>
+      logError('forget people', (error as { query?: unknown }).query ? undefined : error),
   );
 };
-const timer = config.CORE_API_URL ? setInterval(sync, HOUR) : undefined;
-if (timer) sync();
+const timer = config.CORE_API_URL ? setInterval(cleanUp, DAY) : undefined;
+if (timer) cleanUp();
 
 let stopping = false;
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
@@ -61,7 +68,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     // Finish what's in progress, then close. Give up after 10 seconds.
     setTimeout(() => process.exit(1), 10_000).unref();
     server.close(() => {
-      void syncing.then(() => pool.end()).then(() => process.exit(0));
+      void cleaning.then(() => pool.end()).then(() => process.exit(0));
     });
   });
 }
