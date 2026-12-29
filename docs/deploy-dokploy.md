@@ -97,11 +97,10 @@ Deploy the API, then the website. In the API's **terminal**:
 
 ```bash
 cd /app
-node src/integrations/core-cli.ts                 # copies who has a role from Core now
 node src/db/import-projects.ts --from-content-repo # the starting list of projects
 ```
 
-The first should say "People are up to date with LSCS Core." After that, Core is asked again every hour, and about each person at sign-in and every few minutes. Then open the site and sign in with Google.
+It should say "Added 86 projects." Then open the site and sign in with Google. Core is asked about each person when they sign in and every few minutes after, so nobody needs to be added first.
 
 ## After that
 
@@ -110,12 +109,14 @@ The first should say "People are up to date with LSCS Core." After that, Core is
 
 ## When something is wrong
 
-| What you see                                                           | Usual cause                                                                                                    |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `Missing or invalid settings: ...` in the API's logs                   | A setting from step 5 is missing, or the app wasn't redeployed after adding it                                 |
-| `/api/v1/health/ready` says the pages haven't loaded                   | The GitHub App isn't installed on `lscs-docs-content`, or the App ID or key is wrong. The API's logs say which |
-| Core sync: "gives nobody an LSCS Docs role" or "nobody the admin role" | A rule is missing in Core's Connected tools, or the key belongs to another tool                                |
-| Everyone is sent back to sign in with "not a member"                   | Core doesn't give them an LSCS Docs role, or `CORE_API_URL` or `CORE_API_KEY` is wrong                         |
-| Pages fail to load, but `/api` works                                   | The website's `API_URL` is wrong, or was only set as a build argument or only as an environment variable       |
-| Traefik's plain "404 page not found"                                   | The domain has Custom Entrypoint on, or the apps are on a different server than the address points to          |
-| `Cannot find module` in the terminal                                   | The terminal isn't in `/app`, or it's the website's terminal                                                   |
+| What you see                                                                                  | Usual cause                                                                                                                                                |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Missing or invalid settings: ...` in the API's logs                                          | A setting from step 5 is missing, or the app wasn't redeployed after adding it                                                                             |
+| "Continue with Google" gives a 500, and the logs say `relation "verification" does not exist` | The tables were never made. Run `cd /app && node src/db/migrate.ts`, and set the API’s Command so it runs on every deploy                                  |
+| Google says `redirect_uri_mismatch`                                                           | Add `https://docs.dev.app.dlsu-lscs.org/api/auth/callback/google` to the Google client’s redirect URIs                                                     |
+| `/api/v1/health/ready` says the pages haven't loaded                                          | The GitHub App isn't installed on `lscs-docs-content`, or the App ID or key is wrong. The API's logs say which                                             |
+| Core sync: "gives nobody an LSCS Docs role" or "nobody the admin role"                        | A rule is missing in Core's Connected tools, or the key belongs to another tool                                                                            |
+| Everyone is sent back to sign in with "not a member"                                          | Core doesn't give them an LSCS Docs role, or `CORE_API_URL` or `CORE_API_KEY` is wrong                                                                     |
+| "We couldn’t load the docs" after signing in                                                  | The website can’t reach the API. `API_URL` must be in the website’s **Environment**, set to `http://<the API’s App Name>:4100`, and the website redeployed |
+| Traefik's plain "404 page not found"                                                          | The domain has Custom Entrypoint on, or the apps are on a different server than the address points to                                                      |
+| `Cannot find module` in the terminal                                                          | The terminal isn't in `/app`, or it's the website's terminal                                                                                               |
