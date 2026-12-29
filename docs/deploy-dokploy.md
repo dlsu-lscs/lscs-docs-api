@@ -68,7 +68,8 @@ BETTER_AUTH_URL=https://docs.dev.app.dlsu-lscs.org
 GOOGLE_CLIENT_ID=<from step 2>
 GOOGLE_CLIENT_SECRET=<from step 2>
 CONTENT_REPO=dlsu-lscs/lscs-docs-content
-CONTENT_BRANCH=main
+# dev for this deployment. Production reads main.
+CONTENT_BRANCH=dev
 GITHUB_APP_ID=<from step 1>
 GITHUB_APP_PRIVATE_KEY=<the one-line key from step 1>
 CORE_API_URL=<Core's API address>
@@ -83,7 +84,7 @@ Note the API's **App Name** at the top of its General tab. The website uses it t
 
 **Create Service → Application**, from `https://github.com/dlsu-lscs/lscs-docs-web`, branch `dev`, Dockerfile `Dockerfile`, Docker Context Path `.` typed in.
 
-The website's server asks the API for pages, so it needs the API's address inside Dokploy's network, **both as a build argument and as an environment variable**:
+The website's server asks the API for pages, so it needs the API's address inside Dokploy's network. Put it in the website's **Environment**, and again in its **Build-time Arguments**:
 
 ```env
 API_URL=http://<the API's App Name>:4100
